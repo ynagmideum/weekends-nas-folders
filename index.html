@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공용자료 폴더안</title>
+<meta name="claude:search" content="회사 NAS 폴더 구조를 파일 탐색기처럼 눌러서 펼쳐 볼 수 있는 페이지. 연도별 프로젝트 폴더 양식과 ETC 안의 공용자료 폴더가 들어 있고, 폴더를 누르면 하위 폴더와 넣을 자료 설명, 전체 경로가 나온다. 폴더 트리, 디렉터리 구조도라고도 한다.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 사내 규칙 안내, 차분하고 명확하게
+   IDEA: 눌러서 여는 파일 탐색기 창
+   PICTURE: 펼치고 접는 폴더 트리, 선택한 폴더의 경로와 설명
+   COLOUR and TYPE: 흰 바탕, 에메랄드 한 색, Noto Sans KR
+   LAYOUT: 제목 → 탐색기(트리 + 정보 칸) → 안내 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#e8f2ec);--mute:light-dark(#5b6560,#9fb3a8);--em:#00a86b;--emsoft:light-dark(#e3f6ee,#0b2a1d);--pink:light-dark(#ffd6e0,#3a1d26);--line:light-dark(#dfe5e2,#1f3a2c);--sel:light-dark(#c9eedd,#124a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.win{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bar{background:var(--emsoft);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.path{flex:1 1 260px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.path b{color:var(--ink);font-weight:500}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--em)}button:focus-visible,.it:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.tree{padding:10px 8px 16px;border-right:1px solid var(--line);font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+ul ul{margin-left:19px;padding-left:10px;border-left:1px dashed var(--line)}
+.it{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:4px 8px;border-radius:8px;border:0;background:none;text-align:left;font-size:15px;cursor:pointer}
+.it:hover{background:var(--emsoft)}.it.on{background:var(--sel)}
+.car{width:14px;flex:none;color:var(--mute);transition:transform .15s}
+.open>.it .car{transform:rotate(90deg)}
+li:not(.open)>ul{display:none}
+.ic{width:22px;height:18px;flex:none}
+.file{color:var(--mute)}
+.new{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--em);color:#fff;margin-left:4px}
+.info{padding:22px 22px}
+.info h2{font-size:22px;margin:0 0 6px;font-weight:800;overflow-wrap:anywhere}
+.info .d{margin:0 0 16px}
+.info .k{font-size:13px;color:var(--mute);margin:14px 0 4px}
+.info .kids{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:4px 10px;border-radius:8px;background:var(--emsoft);border:0;min-height:32px;cursor:pointer}
+.tip{background:var(--pink);border-radius:12px;padding:18px 20px;margin-top:22px}
+.tip p{margin:0}.tip p+p{margin-top:8px}
+.ok{color:var(--em);font-size:13px;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.car{transition:none}}
+@media(max-width:700px){.body{grid-template-columns:1fr}.tree{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="f" viewBox="0 0 22 18"><path d="M1 3a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#f2c14e" stroke="#c9952a"/></symbol>
+<symbol id="g" viewBox="0 0 22 18"><path d="M1 3a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#00a86b" stroke="#007a4e"/></symbol>
+<symbol id="s" viewBox="0 0 22 18"><path d="M5 1h8l4 4v12H5z" fill="#fff" stroke="#888"/><path d="M13 1v4h4" fill="none" stroke="#888"/></symbol>
+</defs></svg>
+
+<section class="band">
+  <h1>NAS 폴더 구조, 눌러서 열어 보기</h1>
+  <p class="lead">폴더를 누르면 열리고, 오른쪽에 경로와 넣을 자료가 나옵니다. 초록 폴더가 이번에 새로 정한 공용자료입니다.</p>
+
+  <div class="win">
+    <div class="bar">
+      <div class="path" id="path"></div>
+      <button id="copy">경로 복사</button>
+      <button id="all">모두 펼치기</button>
+      <button id="none">모두 접기</button>
+    </div>
+    <div class="body">
+      <div class="tree"><ul id="tree"></ul></div>
+      <div class="info" id="info"></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <p><b>프로젝트 전용 폰트는 공용자료에 넣지 않습니다.</b> IP사에서 받은 게임 전용 폰트 등은 해당 프로젝트의 00. DATE › 03. ETC에 둡니다. 그 프로젝트에만 사용이 허락된 경우가 많습니다.</p>
+    <p>폰트 폴더에는 상업용 사용이 확인된 것만 넣습니다.</p>
+  </div>
+</section>
+
+<script>
+{
+const F=(n,d,c,o)=>({n,d:d||'',c:c||[],...(o||{})});
+const project=F('01. 고객사_프로젝트명','프로젝트 하나. 이름은 "번호. 고객사_프로젝트명" 형식으로 씁니다.',[
+  F('00. DATE','프로젝트 기초 자료',[F('01. 에셋','고객이 준 로고·BI·도면 등'),F('02. 현장사진','답사·실측 사진'),F('03. ETC','그 밖의 자료, 프로젝트 전용 폰트')]),
+  F('01. 제안서','제안 작업',[F('01. 작업문서','제안서 PPT·PDF. 파일명 끝에 버전 표시'),F('02. 제작요청','제안서 제작 요청 자료'),F('03. 피드백','고객 피드백')]),
+  F('02. 견적서','견적서 모음',[F('01. 클라이언트견적','우리가 고객에게 낸 견적서'),F('02. 업체견적','업체에서 받은 견적',[F('01. 업체명1','업체별 폴더'),F('02. 업체명2','업체별 폴더')])]),
+  F('03. 계약서','계약서, NDA 등'),
+  F('04. 디자인','디자인 작업 원본',[
+    F('01. 스케치업','SketchUp 작업 파일',[
+      F('01. 개별','따로 모델링한 파츠',[F('270101','날짜별 폴더',[F('270101_고객사_프로젝트명_이니셜.skp','파일명 예시',[],{file:1})]),F('270102','날짜별 폴더')]),
+      F('02. 취합','파츠를 모은 전체 파일',[F('270101','날짜별 폴더')])]),
+    F('02. 블렌더','Blender 작업 파일'),
+    F('03. D5','D5 프로젝트'),
+    F('04. 어도비','그래픽 작업',[F('01. KV','확정 키비주얼'),F('02. 작업파일','AI·PSD 원본',[F('01. 그래픽','그래픽 원본'),F('02. 굿즈','굿즈 디자인'),F('03. 출력물','인쇄용 파일')]),F('03. PNG','내보낸 PNG',[F('270101','날짜별 폴더')]),F('04. ETC','그 밖의 그래픽 자료')])]),
+  F('05. 3D시안','고객에게 보낸 3D 시안',[F('270101','보낸 날짜별 폴더')]),
+  F('06. 발주','업체에 보낸 발주 파일',[F('01. 업체명1','업체별 폴더'),F('02. 업체명2','업체별 폴더')]),
+  F('ETC','레퍼런스 등 그 밖의 자료')]);
+const shared=F('#공용자료','회사 전체가 같이 쓰는 작업 도구. 프로젝트 폴더에는 넣지 않습니다.',[
+  F('01. 폰트','회사 공용 폰트. 상업용 라이선스 확인된 것만 (.otf, .ttf)',[],{nw:1}),
+  F('02. 플러그인','스케치업 루비·확장 프로그램 (.rb, .rbz), 설치 방법 메모',[],{nw:1}),
+  F('03. 양식','프로젝트 폴더 양식, 제안서·견적서 양식',[],{nw:1})],{nw:1});
+const years=['2020','2022','2023','2024','2025','2026'].map(y=>F(y,y+'년 프로젝트'));
+const root=[
+  F('01. Weekends','위켄즈 업무 자료',[
+    shared,
+    F('#인스타','인스타그램 콘텐츠'),
+    F('#홈페이지','홈페이지 자료'),
+    ...years,
+    F('2027','2027년 프로젝트',[project,F('ETC','연도 안의 기타 자료')]),
+    F('ETC','연도에 속하지 않는 회사 자료')]),
+  F('02. hldys','HLDYS 브랜드 자료'),
+  F('03. Portfolio','완료 프로젝트 포트폴리오',[F('270101_고객사_프로젝트명','날짜_고객사_프로젝트명 형식')]),
+  F('04. 개인폴더','직원별 개인 작업 폴더',[F('홍길동','직원 이름 폴더 예시')])];
+
+let id=0;const byId={};
+const walk=(list,parent)=>list.forEach(x=>{x.id=++id;x.p=parent;byId[x.id]=x;walk(x.c,x)});walk(root,null);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const icon=x=>x.file?'s':(x.nw?'g':'f');
+const li=x=>`<li data-id="${x.id}"><button class="it${x.file?' file':''}" data-id="${x.id}"><span class="car">${x.c.length?'›':''}</span><svg class="ic"><use href="#${icon(x)}"/></svg><span>${esc(x.n)}</span>${x.nw&&x.c.length?'<span class="new">새로 정함</span>':''}</button>${x.c.length?`<ul>${x.c.map(li).join('')}</ul>`:''}</li>`;
+const tree=document.getElementById('tree');tree.innerHTML=root.map(li).join('');
+const chain=x=>{const a=[];while(x){a.unshift(x);x=x.p}return a};
+const liOf=x=>tree.querySelector(`li[data-id="${x.id}"]`);
+let cur=null;
+const select=x=>{
+  cur=x;
+  chain(x).forEach(y=>{if(y!==x)liOf(y).classList.add('open')});
+  tree.querySelectorAll('.it.on').forEach(b=>b.classList.remove('on'));
+  liOf(x).querySelector(':scope>.it').classList.add('on');
+  const c=chain(x);
+  document.getElementById('path').innerHTML='NAS › '+c.map((y,i)=>i===c.length-1?`<b>${esc(y.n)}</b>`:esc(y.n)).join(' › ');
+  document.getElementById('info').innerHTML=`<h2>${esc(x.n)}</h2><p class="d">${esc(x.d)}</p>`+
+    (x.c.length?`<div class="k">안에 있는 것 ${x.c.length}개</div><div class="kids">${x.c.map(k=>`<button class="chip" data-id="${k.id}">${esc(k.n)}</button>`).join('')}</div>`:`<div class="k">${x.file?'파일':'하위 폴더 없음'}</div>`);
+  try{localStorage.setItem('nasSel',x.id)}catch(e){}
+};
+tree.addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const x=byId[b.dataset.id];const l=liOf(x);if(x.c.length&&(cur===x||!l.classList.contains('open')))l.classList.toggle('open');select(x)});
+document.getElementById('info').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const x=byId[b.dataset.id];liOf(x).classList.add('open');select(x)});
+document.getElementById('all').onclick=()=>tree.querySelectorAll('li').forEach(l=>{if(l.querySelector('ul'))l.classList.add('open')});
+document.getElementById('none').onclick=()=>{tree.querySelectorAll('li').forEach(l=>l.classList.remove('open'));tree.querySelector('li').classList.add('open')};
+document.getElementById('copy').onclick=async e=>{const t=chain(cur).map(y=>y.n).join('\\');const b=e.currentTarget;try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(err){b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='경로 복사',1500)};
+let start=shared;try{const s=+localStorage.getItem('nasSel');if(byId[s])start=byId[s]}catch(e){}
+liOf(shared).classList.add('open');select(start);
+}
+</script>
+</body>
+</html>
